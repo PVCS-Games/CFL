@@ -1,0 +1,158 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>我的玩具蜘蛛</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:800px;background:#fff9ec;color:#20364a;font:17px system-ui;padding:14px}header{display:flex;align-items:center;justify-content:space-between;background:#ffe096;padding:14px 5%;border-radius:24px;overflow:hidden}h1{font: bold clamp(22px,5vw,38px) KaiTi,serif;margin:10px 0}small,.tone{font:500 15px system-ui;color:#14675f}button{cursor:pointer;border:0;background:#fff;color:inherit;padding:11px;border-radius:15px;font:bold 16px system-ui;box-shadow:0 2px 0 #20364a20;min-height:44px}button:active{transform:scale(.97)}nav,aside{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:12px 0}nav button{flex:1}button[aria-pressed=true],.green{background:#116b61;color:white}#bug{background:transparent;box-shadow:none;padding:0;width:30%;max-width:136px;font-size:13px}svg{display:block;width:100%}.row{display:flex;text-align:left;align-items:center;width:100%;gap:10px;margin:9px 0;padding:15px;font-weight:400}.row b{background:#e0f5ec;border-radius:50%;padding:10px}.active{background:#ffedba;outline:2px solid #e49836}.zh{font:28px/2.1 KaiTi,STKaiti,serif}.unit{display:inline-block;text-align:center;vertical-align:bottom;line-height:1.35;margin:2px 1px}.tone{display:block;padding:0 2px}.en{display:block;color:#526477;font:17px/1.5 system-ui;margin-top:5px}.nop #lines .tone,.noe #lines .en,[hidden]{display:none!important}#cards{text-align:center}#card{width:100%;min-height:260px;border:2px solid #edc574;background:white;font-size:18px}#card strong{display:block;font:60px KaiTi,serif;margin:15px}#card em{font:26px system-ui;color:#116b61}#card .en{font-size:24px}#status{text-align:center;color:#93411d}#list button{margin:4px;font-size:19px}aside{position:sticky;top:0;background:#fff9ec;padding:6px 0;z-index:1}#count{align-self:center} @media(max-width:480px){body{padding:8px}.row{padding:10px;gap:7px}.zh{font-size:24px}.tone{font-size:14px}aside button{font-size:14px;padding:9px}header{padding:12px}}
+#comprehension fieldset{border:1px solid #e0cc9c;border-radius:16px;background:white;margin:12px 0;padding:12px}#comprehension legend{max-width:100%;padding:0 5px;font:bold 22px KaiTi,STKaiti,serif}#comprehension label{display:flex;align-items:center;gap:8px;padding:8px 4px;cursor:pointer}#comprehension .option-en{color:#526477;font-size:14px}#comprehension [data-result=correct]{border-color:#116b61}#comprehension [data-result=retry]{border-color:#a44821}
+</style>
+<header><div><h1>我的玩具蜘蛛</h1>My Toy Spider</div><button id=bug aria-label="Tap the spider"><svg viewBox="0 0 160 115"><g stroke="#25243b" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M56 49L29 19L14 39M47 58L19 46L5 65M45 68L18 70L9 90M55 78L33 89L28 107M104 49L131 19L146 39M113 58L141 46L155 65M115 68L142 70L151 90M105 78L127 89L132 107"/></g><ellipse cx="80" cy="59" rx="47" ry="41" fill="#25243b"/><g id=eyes></g><path d="M70 76Q80 88 90 76" stroke="white" stroke-width="3" fill="none"/><g fill="#ff9892"><ellipse cx="52" cy="72" rx="7" ry="4"/><ellipse cx="108" cy="72" rx="7" ry="4"/></g></svg>点点我 · Tap me</button></header>
+<nav><button id=story aria-pressed=true>故事 Story</button><button id=words aria-pressed=false>词卡 Flashcards</button><button id=drama aria-pressed=false>表演 Role-play</button><button id=questions aria-pressed=false>理解 Quiz</button></nav><div id=status role=status></div>
+<section id=read><aside><button id=all class=green>▶ 全文 Play all</button><button id=halt>■ Stop</button><button id=py aria-pressed=true>拼音</button><button id=en aria-pressed=true>English</button></aside><div id=lines></div></section>
+<section id=cards hidden><aside><button id=prev>← 上一个</button><span id=count></span><button id=next>下一个 →</button></aside><button id=card></button><nav><button id=hear class=green>🔊 听一听 Listen</button><button id=mix>⇄ 打乱 Shuffle</button></nav><div id=list></div></section>
+<section id=stage hidden aria-labelledby=stageTitle><h2 id=stageTitle>🎭 一起来表演</h2><p>选一个角色。点台词听一听，然后跟着说。</p><p class=en>Pick a role. Tap a line to hear it, then say it aloud.</p><div id=stageLines></div></section>
+<section id=comprehension hidden aria-labelledby=quizTitle><h2 id=quizTitle>阅读理解 · Comprehension</h2><form id=quizForm><div id=quizItems></div><nav><button class=green type=submit>检查答案 · Check answers</button><button type=reset>重来 · Start over</button></nav><p id=quizResult role=status></p></form></section>
+<script>
+const $=id=>document.getElementById(id),data=`有一天，我带了一只玩具蜘蛛去学校。|yǒu yì tiān wǒ dài le yì zhī wán jù zhī zhū qù xué xiào|One day, I brought a toy spider to school.
+它是黑色的，有八只眼睛和八条腿。|tā shì hēi sè de yǒu bā zhī yǎn jing hé bā tiáo tuǐ|It’s black and has eight eyes and eight legs.
+每条腿上都有灰色条纹和棕色斑点。|měi tiáo tuǐ shàng dōu yǒu huī sè tiáo wén hé zōng sè bān diǎn|Each leg had gray stripes and brown spots.
+看起来就像真的！|kàn qǐ lái jiù xiàng zhēn de|It looked just like a real spider!
+我一拿出来，同学们就大叫：“啊！蜘蛛！”|wǒ yì ná chū lái tóng xué men jiù dà jiào ā zhī zhū|As soon as I took it out, my classmates yelled, “Ah! A spider!”
+我说：“别怕！是假的！”|wǒ shuō bié pà shì jiǎ de|I said, “Don’t be scared! It’s fake!”
+可是，他们还是很怕。|kě shì tā men hái shi hěn pà|But they were still scared.
+放学后，我去了安亲班。|fàng xué hòu wǒ qù le ān qīn bān|After school, I went to my after-school program.
+这一次，我先说：“这是玩具蜘蛛！”|zhè yí cì wǒ xiān shuō zhè shì wán jù zhī zhū|This time, I said first, “It’s a toy spider!”
+然后才把它拿出来。|rán hòu cái bǎ tā ná chū lái|Only then did I take it out.
+大家都不怕了，还和我一起玩呢！|dà jiā dōu bú pà le hái hé wǒ yì qǐ wán ne|Nobody was scared anymore. They even played with me!`.split('\n').map(s=>s.split('|')),
+deck=`玩具|wánjù|toy
+蜘蛛|zhīzhū|spider
+学校|xuéxiào|school
+黑色|hēisè|black
+眼睛|yǎnjing|eyes
+腿|tuǐ|leg
+真的|zhēn de|real
+假的|jiǎ de|fake
+同学|tóngxué|classmate
+拿出来|ná chū lái|take out
+大叫|dà jiào|shout
+别怕|bié pà|don’t be scared
+放学|fàngxué|finish school
+安亲班|ānqīnbān|after-school program
+先|xiān|first
+然后|ránhòu|then
+一起|yìqǐ|together
+玩|wán|play`.split('\n').map(s=>s.split('|'));
+for(let [x,y,r] of [[62,56,13],[98,56,13],...[50,62,74,86,98,110].map(x=>[x,34+Math.abs(x-80)/5,4])])$('eyes').innerHTML+='<circle fill="white" cx="'+x+'" cy="'+y+'" r="'+r+'"/><circle fill="#25243b" cx="'+x+'" cy="'+y+'" r="'+r*.56+'"/>';
+function jump(){ $('bug').animate([{transform:'translateY(0)'},{transform:'translateY(-13px) rotate(10deg)'},{transform:'translateY(0)'}],450)}
+let token=0,pos=0,back=false,voice;const synth=window.speechSynthesis;
+function stop(){token++;synth?.cancel();document.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));$('status').textContent=''}
+function say(t,done){let k=token,fail=()=>{if(k===token){stop();$('status').textContent='请启用中文语音 · Open in a browser with a Mandarin voice.'}};if(!synth)return fail();voice=new SpeechSynthesisUtterance(t);voice.lang='zh-CN';voice.rate=.82;let v=synth.getVoices().find(v=>/^zh[-_]CN/i.test(v.lang));if(v)voice.voice=v;voice.onerror=fail;voice.onend=()=>setTimeout(()=>{if(k===token)done()},300);synth.speak(voice)}
+function play(i,full){stop();let row=$('lines').children[i];row.classList.add('active');if(full)row.scrollIntoView({block:'center',behavior:'smooth'});jump();say(data[i][0],()=>full&&i+1<data.length?play(i+1,true):stop())}
+data.forEach(([z,p,e],i)=>{let a=p.split(' '),b=document.createElement('button');b.className='row';b.innerHTML='<b>🔊</b><span><span class=zh>'+[...z].map(c=>/[一-龥]/.test(c)?'<span class=unit><span class=tone>'+a.shift()+'</span>'+c+'</span>':c).join('')+'</span><span class=en>'+e+'</span></span>';if(a.length||b.innerHTML.includes('undefined'))throw Error(z);b.onclick=()=>play(i,false);$('lines').append(b)})
+$('bug').onclick=()=>{stop();jump();say('蜘蛛',stop)};$('all').onclick=()=>play(0,true);$('halt').onclick=stop;
+for(let id of ['py','en'])$(id).onclick=()=>$(id).setAttribute('aria-pressed',!document.body.classList.toggle(id==='py'?'nop':'noe'));
+function show(){let [z,p,e]=deck[pos];$('count').textContent=(pos+1)+' / '+deck.length;$('card').innerHTML=back?'<em>'+p+'</em><strong>'+z+'</strong><span class=en>'+e+'</span>':'<strong>'+z+'</strong><small>点一下翻面 · Tap to flip</small>';[...$('list').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===pos))}
+function go(n){stop();pos=(n+deck.length)%deck.length;back=false;show()}
+function build(){$('list').replaceChildren();deck.forEach(([z],i)=>{let b=document.createElement('button');b.textContent=z;b.onclick=()=>go(i);$('list').append(b)});go(0)}
+$('card').onclick=()=>{back=!back;show()};$('prev').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);$('hear').onclick=()=>{stop();say(deck[pos][0],stop)};$('mix').onclick=()=>{for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}build()};build();
+
+const views = {story:'read',words:'cards',drama:'stage',questions:'comprehension'};
+for (const [tab, view] of Object.entries(views)) {
+  $(tab).onclick = () => {
+    stop();
+    for (const [otherTab, otherView] of Object.entries(views)) {
+      $(otherView).hidden = view !== otherView;
+      $(otherTab).setAttribute('aria-pressed', tab === otherTab);
+    }
+  };
+}
+const scenes = [
+  ['🏫 在学校 · At school', [
+    ['旁白 · Narrator', '有一天，有个小朋友带了一只玩具蜘蛛去学校。', 'Yǒu yì tiān, yǒu ge xiǎopéngyou dài le yì zhī wánjù zhīzhū qù xuéxiào.', 'One day, a child brought a toy spider to school.'],
+    ['同学 · Classmates', '啊！蜘蛛！', 'Ā! Zhīzhū!', 'Ah! A spider!'],
+    ['同学一 · Classmate 1', '它是真的吗？', 'Tā shì zhēn de ma?', 'Is it real?'],
+    ['主角 · Main character', '别怕！是假的！', 'Bié pà! Shì jiǎ de!', 'Don’t be scared! It’s fake!'],
+    ['同学二 · Classmate 2', '可是，我还是有点怕！', 'Kěshì, wǒ háishi yǒudiǎn pà!', 'But I’m still a little scared!']
+  ]],
+  ['🎒 在安亲班 · After school', [
+    ['旁白 · Narrator', '放学后，他带着玩具蜘蛛去了安亲班。', 'Fàngxué hòu, tā dàizhe wánjù zhīzhū qù le ānqīnbān.', 'After school, he took the toy spider to his after-school program.'],
+    ['主角 · Main character', '这是玩具蜘蛛！', 'Zhè shì wánjù zhīzhū!', 'It’s a toy spider!'],
+    ['旁白 · Narrator', '说完，他才把玩具蜘蛛拿出来。', 'Shuō wán, tā cái bǎ wánjù zhīzhū ná chūlái.', 'Only after saying that did he take out the toy spider.'],
+    ['安亲班朋友 · Friend', '现在我不怕了！我们一起玩吧！', 'Xiànzài wǒ bú pà le! Wǒmen yìqǐ wán ba!', 'I’m not scared now! Let’s play together!']
+  ]]
+];
+for (const [heading, lines] of scenes) {
+  const scene = document.createElement('article');
+  const title = document.createElement('h3');
+  title.textContent = heading;
+  scene.append(title);
+  for (const [role, chinese, pinyin, english] of lines) {
+    const line = document.createElement('button');
+    line.className = 'row';
+    line.innerHTML = '<b aria-hidden="true">🔊</b><span><small>' + role +
+      '</small><span class="tone">' + pinyin + '</span><span lang="zh-CN" class="zh">' +
+      chinese + '</span><span class="en" lang="en">' + english + '</span></span>';
+    line.onclick = () => {
+      stop();
+      line.classList.add('active');
+      say(chinese, stop);
+    };
+    scene.append(line);
+  }
+  $('stageLines').append(scene);
+}
+
+const comprehensionQuestions = [
+  ['他带什么去学校？', 'Tā dài shénme qù xuéxiào?', 'What did he bring to school?', ['玩具熊|Toy bear', '玩具蜘蛛|Toy spider', '玩具车|Toy car'], 1],
+  ['蜘蛛是什么颜色的？', 'Zhīzhū shì shénme yánsè de?', 'What color was the spider?', ['黑色|Black', '红色|Red', '白色|White'], 0],
+  ['蜘蛛的腿上有什么？', 'Zhīzhū de tuǐ shang yǒu shénme?', 'What was on the spider’s legs?', ['白色的线|White lines', '红色的点|Red dots', '灰色条纹和棕色斑点|Gray stripes and brown spots'], 2],
+  ['同学们看到蜘蛛后，做了什么？', 'Tóngxuémen kàndào zhīzhū hòu, zuò le shénme?', 'What did the classmates do when they saw the spider?', ['拍手|Clapped', '大叫|Yelled', '唱歌|Sang'], 1],
+  ['放学后，他去了哪里？', 'Fàngxué hòu, tā qù le nǎli?', 'Where did he go after school?', ['安亲班|After-school program', '公园|Park', '商店|Store'], 0],
+  ['在安亲班，他拿出蜘蛛前先说了什么？', 'Zài ānqīnbān, tā ná chū zhīzhū qián xiān shuō le shénme?', 'What did he say before taking out the spider at the after-school program?', ['它在桌子上。|It’s on the table.', '它跑走了。|It ran away.', '这是玩具蜘蛛！|It’s a toy spider!'], 2],
+  ['他说蜘蛛是假的，同学们还怕吗？', 'Tā shuō zhīzhū shì jiǎ de, tóngxuémen hái pà ma?', 'Were the classmates still scared after he said the spider was fake?', ['还怕|Still scared', '不怕了|No longer scared', '没看见蜘蛛|Didn’t see the spider'], 0],
+  ['故事最后，大家做了什么？', 'Gùshi zuìhòu, dàjiā zuò le shénme?', 'What did everyone do at the end of the story?', ['一起看书|Read together', '一起玩|Played together', '一起唱歌|Sang together'], 1]
+];
+const quizForm = $('quizForm');
+const quizItems = $('quizItems');
+const quizResult = $('quizResult');
+comprehensionQuestions.forEach(([chinese, pinyin, english, options], index) => {
+  const group = document.createElement('fieldset');
+  const prompt = document.createElement('legend');
+  prompt.innerHTML = '<span class="tone">' + pinyin + '</span>' + (index + 1) + '. ' +
+    chinese + '<span class="en" lang="en">' + english + '</span>';
+  group.append(prompt);
+  options.forEach((option, choice) => {
+    const [zh, en] = option.split('|');
+    const label = document.createElement('label');
+    label.innerHTML = '<input required type="radio" name="quiz-' + index + '" value="' +
+      choice + '"><span>' + zh + ' <span class="option-en" lang="en">' + en + '</span></span>';
+    group.append(label);
+  });
+  const feedback = document.createElement('small');
+  feedback.className = 'quiz-feedback';
+  group.append(feedback);
+  quizItems.append(group);
+});
+function clearQuizFeedback(group) {
+  delete group.dataset.result;
+  group.querySelector('.quiz-feedback').textContent = '';
+}
+quizForm.addEventListener('change', event => {
+  clearQuizFeedback(event.target.closest('fieldset'));
+  quizResult.textContent = '';
+});
+quizForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const choices = new FormData(quizForm);
+  let score = 0;
+  Array.from(quizItems.children).forEach((group, index) => {
+    const correct = choices.get('quiz-' + index) === String(comprehensionQuestions[index][4]);
+    score += Number(correct);
+    group.dataset.result = correct ? 'correct' : 'retry';
+    group.querySelector('.quiz-feedback').textContent = correct ? '✓ 答对了 · Correct' : '再试一次 · Try again';
+  });
+  const total = comprehensionQuestions.length;
+  quizResult.textContent = '答对 ' + score + ' / ' + total + ' 题 · ' + score + ' of ' + total + ' correct';
+});
+quizForm.addEventListener('reset', () => {
+  Array.from(quizItems.children).forEach(clearQuizFeedback);
+  quizResult.textContent = '';
+});
+</script></html>
