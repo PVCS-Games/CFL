@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音乐与科技：一把不一样的小提琴</title>
+<style>
+:root{color-scheme:light;--paper:#f9f5eb;--ink:#202b38;--muted:#526170;--teal:#176357;--teal-light:#e2f0eb;--line:#dcd7ca;--white:#fffefa;font:16px/1.6 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{max-width:920px;margin:auto;padding:clamp(12px,4vw,40px)}
+header{background:#21433d;color:#fffefa;border-radius:20px;padding:clamp(22px,6vw,48px);border-bottom:5px solid #e9ad55}
+header p{margin:4px 0 0;color:#f2dfb8}
+h1,h2,h3,.han{font-family:KaiTi,STKaiti,"Noto Serif CJK SC",serif}
+h1{margin:0;font-size:clamp(1.8rem,5.8vw,3rem);line-height:1.25}
+h2{margin:0 0 .65rem;font-size:1.65rem}
+h3{margin:0;font-size:1.25rem}
+button,input,textarea,select{font:inherit}
+button,select{border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--white);min-height:44px;padding:.35rem .7rem}
+button{cursor:pointer}
+button:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #ba730b;outline-offset:3px}
+button[aria-selected="true"],button[aria-pressed="true"],.primary{background:var(--teal);color:white;border-color:var(--teal)}
+[hidden]{display:none!important}
+nav,.toolbar,.actions,.section-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{margin:14px 0}
+nav button{flex:1 1 120px}
+.toolbar{background:var(--teal-light);padding:10px;border-radius:12px;margin-bottom:12px}
+.toolbar label{display:flex;align-items:center;gap:6px}
+.section-head{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+.panel,article,fieldset{background:var(--white);border:1px solid var(--line);border-radius:14px}
+.panel{padding:clamp(12px,3vw,22px)}
+article{margin:12px 0;padding:12px}
+.sentence{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:9px;margin:8px 0;padding:7px;border-radius:8px;scroll-margin-top:10px}
+.sentence:last-child{margin-bottom:0}
+.sentence.current{background:#fff0c9;box-shadow:inset 3px 0 #b16a13}
+.speak{padding:.2rem .45rem;white-space:nowrap}
+.han{font-size:1.3rem;line-height:1.55;display:block}
+.pinyin,.translation{display:block;font-size:.9rem}
+.pinyin{color:var(--teal)}
+.translation,.muted{color:var(--muted)}
+.hide-pinyin .pinyin,.hide-english .translation{display:none}
+.flashcard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.flashcard-tile{display:grid;grid-template-rows:1fr auto;min-width:0;border:1px solid #c7d6c8;border-radius:14px;background:#eef5ea}
+.flashcard-tile .card,.flashcard-tile .card[aria-pressed="true"]{display:grid;place-content:center;width:100%;min-height:132px;padding:12px 5px;border:0;border-radius:13px 13px 0 0;background:transparent;color:var(--ink);text-align:center;touch-action:manipulation}
+.flashcard-tile .card[aria-pressed="true"]{background:#fff3d7}
+.card-front .han{font-size:clamp(1.55rem,4.6vw,2.4rem);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.card-back{display:grid;gap:5px}
+.card-pronunciation{font-size:clamp(1rem,3vw,1.3rem);color:var(--teal);overflow-wrap:anywhere}
+.card-meaning{font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.card-audio{border-width:1px 0 0;border-radius:0 0 13px 13px;background:#fffefa;touch-action:manipulation}
+.card-hint{margin:8px 0}
+@media(max-width:730px){.flashcard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:510px){.flashcard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.flashcard-tile .card{min-height:104px}}
+.actions{margin:12px 0}
+.review{display:grid;gap:8px;margin:12px 0}
+.review li{padding:4px}
+fieldset{margin:12px 0;padding:8px 12px 12px;min-inline-size:0}
+legend{max-width:100%;padding:0 6px;font-weight:650}
+.choice{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.choice input{accent-color:var(--teal)}
+[data-result="retry"]{border-color:#a24622}
+[data-result="correct"]{border-color:var(--teal)}
+.feedback{font-weight:650}
+#result,#audio-status{margin:.35rem 0}
+textarea{width:100%;border:1px solid #908d85;border-radius:8px;padding:10px;min-height:92px}
+@media(max-width:470px){nav button{flex-basis:42%}.sentence{gap:5px;padding:5px}.han{font-size:1.18rem}}
+@media print{body{background:white}main{padding:0}header{color:black;background:white;border:0;padding:0}header p{color:black}nav,.toolbar,.speak,.actions,#audio-status{display:none!important}article,fieldset{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>音乐与科技：一把不一样的小提琴</h1><p lang="en">Music and Technology · A Different Kind of Violin</p><p>作者：文老师</p></header>
+<nav role="tablist" aria-label="学习活动">
+  <button type="button" role="tab" id="tab-read" aria-controls="read" aria-selected="true">阅读 · Read</button>
+  <button type="button" role="tab" id="tab-cards" aria-controls="cards" aria-selected="false" tabindex="-1">词卡 · Flashcards</button>
+  <button type="button" role="tab" id="tab-quiz" aria-controls="quiz" aria-selected="false" tabindex="-1">测验 · Quiz</button>
+  <button type="button" role="tab" id="tab-write" aria-controls="write" aria-selected="false" tabindex="-1">想一想 · Write</button>
+</nav>
+<div class="toolbar" aria-label="阅读设置">
+  <button type="button" id="pinyin" aria-pressed="true">拼音 · Pinyin</button>
+  <button type="button" id="english" aria-pressed="false">英文 · English</button>
+  <label for="speed">语速 · Speed <select id="speed"><option value="0.92">正常 · Normal</option><option value="0.68">慢速 · Slow</option></select></label>
+  <button type="button" id="stop">■ 停止 · Stop</button>
+</div>
+<p id="audio-status" class="muted" role="status"></p>
+<section id="read" role="tabpanel" aria-labelledby="tab-read">
+  <div class="section-head"><h2>课文</h2><button type="button" class="primary" id="read-all">▶ 读全文 · Play all</button></div>
+  <div id="story"></div>
+</section>
+<section id="cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+  <div class="panel">
+    <div class="section-head">
+      <h2>词汇卡</h2>
+      <button type="button" id="shuffle">打乱 · Shuffle</button>
+    </div>
+    <p class="card-hint muted" id="card-hint">点任意一张卡片翻面 · Tap any card to flip</p>
+    <div class="flashcard-grid" id="flashcard-grid"></div>
+  </div>
+</section>
+<section id="quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <h2>阅读理解</h2><p lang="en">Read each question in English and choose one answer in Chinese.</p>
+  <form id="quiz-form">
+    <div id="questions"></div>
+    <div class="actions"><button class="primary" type="submit">检查答案 · Check</button><button type="reset">重来 · Reset</button></div>
+    <p id="result" role="status"></p>
+  </form>
+</section>
+<section id="write" role="tabpanel" aria-labelledby="tab-write" hidden>
+  <div class="panel">
+    <h2>如果我能发明一种乐器</h2>
+    <label for="response">
+      <span class="pinyin" lang="zh-Latn">Rúguǒ nǐ yě néng fāmíng yì zhǒng yuèqì, nǐ xiǎng zuò shénme? Nǐ xīwàng tā néng dài gěi dàjiā shénme?</span>
+      <span class="han">如果你也能发明一种乐器，你想做什么？你希望它能带给大家什么？</span>
+      <span class="translation" lang="en">If you could invent an instrument, what would you make? What would you like it to bring to others?</span>
+    </label>
+    <textarea id="response" placeholder="我想发明……我希望……"></textarea>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+const paragraphs = [
+  ['我和小提琴', [
+    ['我喜欢拉小提琴。','Wǒ xǐhuan lā xiǎotíqín.','I like playing the violin.'],
+    ['开心的时候，我可以拉一首轻快的曲子。','Kāixīn de shíhou, wǒ kěyǐ lā yì shǒu qīngkuài de qǔzi.','When I’m happy, I can play a lively tune.'],
+    ['难过的时候，我也可以用琴声表达自己的心情。','Nánguò de shíhou, wǒ yě kěyǐ yòng qínshēng biǎodá zìjǐ de xīnqíng.','When I’m sad, I can use the sound of my violin to express how I feel.']
+  ]],
+  ['老师的点子', [
+    ['小提琴通常是用木头做的，要花很多时间才能做好。','Xiǎotíqín tōngcháng shì yòng mùtou zuò de, yào huā hěn duō shíjiān cái néng zuò hǎo.','Violins are usually made of wood, and they take a long time to make.'],
+    ['我的大提琴老师知道我从十二岁就开始学习 3D 打印。','Wǒ de dàtíqín lǎoshī zhīdào wǒ cóng shí’èr suì jiù kāishǐ xuéxí 3D dǎyìn.','My cello teacher knew I had been learning 3D printing since I was twelve.'],
+    ['有一天，他问我：“你能不能用 3D 打印机做一把小提琴？”','Yǒu yì tiān, tā wèn wǒ: “Nǐ néng bu néng yòng 3D dǎyìnjī zuò yì bǎ xiǎotíqín?”','One day he asked me, “Can you make a violin with a 3D printer?”'],
+    ['我觉得这个想法很有意思，就决定试一试。','Wǒ juéde zhège xiǎngfǎ hěn yǒu yìsi, jiù juédìng shì yi shì.','I thought it was an interesting idea, so I decided to try.']
+  ]],
+  ['一步一步做', [
+    ['我先用电脑画出小提琴的样子，再用 3D 打印机一层一层地把它做出来。','Wǒ xiān yòng diànnǎo huà chū xiǎotíqín de yàngzi, zài yòng 3D dǎyìnjī yì céng yì céng de bǎ tā zuò chūlái.','First I drew the violin on a computer. Then I used a 3D printer to make it layer by layer.'],
+    ['做小提琴并不容易，因为每个部分都会影响琴声。','Zuò xiǎotíqín bìng bù róngyì, yīnwèi měi ge bùfen dōu huì yǐngxiǎng qínshēng.','Making a violin is hard because each part affects its sound.'],
+    ['我做了三十多个模型。','Wǒ zuò le sānshí duō ge móxíng.','I made more than thirty models.'],
+    ['每做好一个，我就拉一拉、听一听，看看哪里还需要改。','Měi zuò hǎo yí ge, wǒ jiù lā yi lā, tīng yi tīng, kànkan nǎli hái xūyào gǎi.','Each time I finished one, I played it and listened to see what still needed to change.']
+  ]],
+  ['终于成功了', [
+    ['试了很多次以后，我终于做出了一把能真正演奏的小提琴！','Shì le hěn duō cì yǐhòu, wǒ zhōngyú zuò chū le yì bǎ néng zhēnzhèng yǎnzòu de xiǎotíqín!','After many tries, I finally made a violin that could really be played!'],
+    ['它的声音听起来很像普通的小提琴。','Tā de shēngyīn tīng qǐlái hěn xiàng pǔtōng de xiǎotíqín.','It sounds a lot like a regular violin.'],
+    ['我可以用琴弓拉它，不用接喇叭。','Wǒ kěyǐ yòng qíngōng lā tā, bú yòng jiē lǎba.','I can play it with a bow without plugging it into a speaker.'],
+    ['我还可以选自己喜欢的颜色，或在琴上加上学校的名字。','Wǒ hái kěyǐ xuǎn zìjǐ xǐhuan de yánsè, huò zài qín shang jiā shàng xuéxiào de míngzi.','I can also choose a color I like or add the school’s name to the violin.']
+  ]],
+  ['我的希望', [
+    ['一把好的木头小提琴可能要一千多美元。','Yì bǎ hǎo de mùtou xiǎotíqín kěnéng yào yì qiān duō měiyuán.','A good wooden violin can cost more than a thousand dollars.'],
+    ['有些家庭很难花这么多钱买琴。','Yǒuxiē jiātíng hěn nán huā zhème duō qián mǎi qín.','Spending that much on a violin can be hard for some families.'],
+    ['我希望用 3D 打印做出声音好听、价格便宜一点的小提琴，让更多孩子买得起乐器，有机会学习音乐。','Wǒ xīwàng yòng 3D dǎyìn zuò chū shēngyīn hǎotīng, jiàgé piányi yìdiǎn de xiǎotíqín, ràng gèng duō háizi mǎi de qǐ yuèqì, yǒu jīhuì xuéxí yīnyuè.','I hope to 3D-print a violin that sounds good and costs less, so more children can afford an instrument and have a chance to learn music.']
+  ]]
+];
+const vocabulary = [
+  ['小提琴','xiǎotíqín','violin'],['大提琴','dàtíqín','cello'],['木头','mùtou','wood'],
+  ['科技','kējì','technology'],['3D 打印机','3D dǎyìnjī','3D printer'],['一层一层','yì céng yì céng','layer by layer'],
+  ['模型','móxíng','model'],['影响','yǐngxiǎng','to affect'],['演奏','yǎnzòu','to play an instrument'],
+  ['琴弓','qíngōng','bow'],['声音','shēngyīn','sound'],['价格','jiàgé','price'],
+  ['买得起','mǎi de qǐ','can afford'],['发明','fāmíng','to invent']
+];
+const questions = [
+  ['What is a traditional violin usually made of?', [['纸','zhǐ'],['木头','mùtou'],['铁','tiě']], 1],
+  ['How did he make this violin?', [['他用纸折出来。','Tā yòng zhǐ zhé chūlái.'],['他用木头刻出来。','Tā yòng mùtou kè chūlái.'],['他先用电脑设计，再用 3D 打印机一层一层做出来。','Tā xiān yòng diànnǎo shèjì, zài yòng 3D dǎyìnjī yì céng yì céng zuò chūlái.']], 2],
+  ['How old was he when he started learning 3D printing?', [['十二岁','shí’èr suì'],['十岁','shí suì'],['八岁','bā suì']], 0],
+  ['Who asked him to try making a 3D-printed violin?', [['他的同学','tā de tóngxué'],['他的爸爸','tā de bàba'],['他的大提琴老师','tā de dàtíqín lǎoshī']], 2],
+  ['How many models did he make?', [['十多个','shí duō ge'],['三十多个','sānshí duō ge'],['二十多个','èrshí duō ge']], 1],
+  ['What do you use to play both a traditional violin and his 3D-printed violin?', [['琴弓','qíngōng'],['鼓棒','gǔbàng'],['喇叭','lǎba']], 0],
+  ['What could he put on the violin to show which school it belongs to?', [['学校的电话','xuéxiào de diànhuà'],['学校的地址','xuéxiào de dìzhǐ'],['学校的名字','xuéxiào de míngzi']], 2],
+  ['Why did he want the violin to cost less?', [['让更多孩子买得起乐器，能学习音乐。','Ràng gèng duō háizi mǎi de qǐ yuèqì, néng xuéxí yīnyuè.'],['让小提琴变得更轻。','Ràng xiǎotíqín biàn de gèng qīng.'],['让小提琴的声音更大。','Ràng xiǎotíqín de shēngyīn gèng dà.']], 0]
+];
+const $ = id => document.getElementById(id);
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const audioStatus = $('audio-status');
+const synth = window.speechSynthesis;
+let playback = 0;
+
+function make(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function stopAudio() {
+  playback += 1;
+  synth?.cancel();
+  document.querySelector('.current')?.classList.remove('current');
+  audioStatus.textContent = '';
+}
+
+function play(items) {
+  stopAudio();
+  const voice = synth?.getVoices().filter(candidate => /^(zh|cmn)([-_]|$)/i.test(candidate.lang))
+    .find(candidate => !/(hk|yue)/i.test(candidate.lang));
+  if (!voice) {
+    audioStatus.textContent = '请在浏览器或设备上启用普通话语音。 · Enable a Mandarin voice on your device to play audio.';
+    return;
+  }
+  const token = playback;
+  const rate = Number($('speed').value);
+  function speakNext(index) {
+    if (token !== playback) return;
+    document.querySelector('.current')?.classList.remove('current');
+    const item = items[index];
+    if (!item) {
+      audioStatus.textContent = '';
+      return;
+    }
+    item.element?.classList.add('current');
+    const utterance = new SpeechSynthesisUtterance(item.text.replaceAll('3D', '三维'));
+    utterance.lang = voice.lang;
+    utterance.voice = voice;
+    utterance.rate = rate;
+    utterance.onend = () => speakNext(index + 1);
+    utterance.onerror = () => {
+      if (token !== playback) return;
+      stopAudio();
+      audioStatus.textContent = '朗读失败，请再试一次。 · Audio couldn’t play. Please try again.';
+    };
+    audioStatus.textContent = '正在朗读 · Playing Mandarin audio';
+    synth.speak(utterance);
+  }
+  speakNext(0);
+}
+
+synth?.getVoices();
+$('stop').addEventListener('click', stopAudio);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAudio();
+});
+
+function openTab(index) {
+  stopAudio();
+  tabs.forEach((tab, position) => {
+    const current = index === position;
+    tab.setAttribute('aria-selected', String(current));
+    tab.tabIndex = current ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !current;
+  });
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => openTab(index));
+  tab.addEventListener('keydown', event => {
+    const destination = {
+      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    }[event.key];
+    if (destination === undefined) return;
+    event.preventDefault();
+    openTab(destination);
+    tabs[destination].focus();
+  });
+});
+
+function setupToggle(id, hideClass, initial) {
+  const button = $(id);
+  document.body.classList.toggle(hideClass, !initial);
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-pressed', String(!document.body.classList.toggle(hideClass)));
+  });
+}
+setupToggle('pinyin', 'hide-pinyin', true);
+setupToggle('english', 'hide-english', false);
+
+const allLines = [];
+paragraphs.forEach(([title, lines], paragraphIndex) => {
+  const paragraph = make('article');
+  const heading = make('div', 'section-head');
+  const paragraphAudio = make('button', 'speak', '▶ 听这一段');
+  paragraphAudio.type = 'button';
+  paragraphAudio.setAttribute('aria-label', '朗读第 ' + (paragraphIndex + 1) + ' 段');
+  heading.append(make('h3', '', title), paragraphAudio);
+  paragraph.append(heading);
+  const spokenLines = lines.map(([chinese, pinyin, english], index) => {
+    const row = make('div', 'sentence');
+    const speak = make('button', 'speak', '🔊');
+    const words = make('div');
+    speak.type = 'button';
+    speak.setAttribute('aria-label', '朗读第 ' + (paragraphIndex + 1) + ' 段第 ' + (index + 1) + ' 句');
+    const pronunciation = make('span', 'pinyin', pinyin);
+    pronunciation.lang = 'zh-Latn';
+    const translation = make('span', 'translation', english);
+    translation.lang = 'en';
+    words.append(pronunciation, make('span', 'han', chinese), translation);
+    row.append(speak, words);
+    paragraph.append(row);
+    const item = {text: chinese, element: row};
+    speak.addEventListener('click', () => play([item]));
+    allLines.push(item);
+    return item;
+  });
+  paragraphAudio.addEventListener('click', () => play(spokenLines));
+  $('story').append(paragraph);
+});
+$('read-all').addEventListener('click', () => play(allLines));
+
+const deck = vocabulary.map(([chinese, pinyin, english], index) => {
+  const tile = make('div', 'flashcard-tile');
+  const card = make('button', 'card');
+  const front = make('span', 'card-front');
+  const back = make('span', 'card-back');
+  const pronunciation = make('span', 'card-pronunciation', pinyin);
+  const meaning = make('span', 'card-meaning', english);
+  const audio = make('button', 'card-audio', '🔊 听');
+  card.type = 'button';
+  card.setAttribute('aria-label', chinese);
+  card.setAttribute('aria-pressed', 'false');
+  card.setAttribute('aria-describedby', 'card-hint');
+  front.append(make('span', 'han', chinese));
+  back.id = 'card-back-' + index;
+  back.hidden = true;
+  pronunciation.lang = 'zh-Latn';
+  meaning.lang = 'en';
+  back.append(pronunciation, meaning);
+  card.append(front, back);
+  card.addEventListener('click', () => {
+    const flipped = back.hidden;
+    front.hidden = flipped;
+    back.hidden = !flipped;
+    card.setAttribute('aria-pressed', String(flipped));
+    card.setAttribute('aria-describedby', flipped ? back.id + ' card-hint' : 'card-hint');
+  });
+  audio.type = 'button';
+  audio.setAttribute('aria-label', '朗读 ' + chinese);
+  audio.addEventListener('click', () => play([{text: chinese}]));
+  tile.append(card, audio);
+  return tile;
+});
+const flashcardGrid = $('flashcard-grid');
+flashcardGrid.append(...deck);
+$('shuffle').addEventListener('click', () => {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  flashcardGrid.append(...deck);
+});
+
+const form = $('quiz-form');
+const groups = questions.map(([question, options], index) => {
+  const group = make('fieldset');
+  const heading = make('legend', '', (index + 1) + '. ' + question);
+  heading.lang = 'en';
+  group.append(heading);
+  options.forEach(([chinese, pinyin], choice) => {
+    const label = make('label', 'choice');
+    const input = make('input');
+    const text = make('span');
+    const pronunciation = make('span', 'pinyin', pinyin);
+    pronunciation.lang = 'zh-Latn';
+    input.type = 'radio';
+    input.name = 'q' + index;
+    input.value = String(choice);
+    input.required = true;
+    text.append(pronunciation, make('span', 'han', ['A. ', 'B. ', 'C. '][choice] + chinese));
+    label.append(input, text);
+    group.append(label);
+  });
+  const feedback = make('small', 'feedback');
+  group.append(feedback);
+  $('questions').append(group);
+  return {group, feedback};
+});
+function clearFeedback({group, feedback}) {
+  delete group.dataset.result;
+  feedback.textContent = '';
+}
+form.addEventListener('change', event => {
+  const index = Number(event.target.name.slice(1));
+  clearFeedback(groups[index]);
+  $('result').textContent = '';
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const answers = new FormData(form);
+  let score = 0;
+  groups.forEach(({group, feedback}, index) => {
+    const correct = answers.get('q' + index) === String(questions[index][2]);
+    score += Number(correct);
+    group.dataset.result = correct ? 'correct' : 'retry';
+    feedback.textContent = correct ? '✓ 答对了 · Correct' : '再试一次 · Try again';
+  });
+  $('result').textContent = '答对 ' + score + ' / ' + questions.length + ' 题 · ' + score + ' of ' + questions.length + ' correct';
+});
+form.addEventListener('reset', () => {
+  groups.forEach(clearFeedback);
+  $('result').textContent = '';
+});
+</script>
+</body>
+</html>
